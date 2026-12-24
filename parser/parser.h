@@ -9,6 +9,9 @@ private:
     Lexer &lexer;
     Token currentToken;
     std::vector<std::string>errors;
+    // how many brackets and ifs we are inside, limited so that the program cannot run out of stack
+    static const int MAX_DEPTH = 200;
+    int depth = 0;
 
     void raiseError(const std::string& msg);
 

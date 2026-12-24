@@ -11,11 +11,12 @@ SRCS = $(SRC_DIR)/main.cpp \
 	   $(PARSER_DIR)/parser.cpp \
 	   $(AST_PRINTER_DIR)/astPrinter.cpp \
 	   $(TYPE_CHECKER_DIR)/typechecker.cpp \
+	   runner/runner.cpp \
 	   $(SYMBOL_TABLE_PRINTER_DIR)/symbol_table_printer.cpp 
 
 OBJS := $(SRCS:%.cpp=$(BUILD_DIR)/%.o)
 
-TARGET = $(BUILD_DIR)/autolangparser
+TARGET = $(BUILD_DIR)/autolang
 
 CXX := g++
 CXXFLAGS := -I. -Wall -Werror -std=c++17
@@ -39,6 +40,6 @@ clean:
 
 # Build, then check the sample programs in tests/
 test: $(TARGET)
-	@bash tests/run.sh
+	@python3 tests/run.py
 
 .PHONY: all clean test

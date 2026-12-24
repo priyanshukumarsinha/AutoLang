@@ -1,7 +1,7 @@
-# **AutoLang: A Real-Time Automotive Control Language**
+# **AutoLang: language guide**
 
 **Overview:**
-AutoLang is a lightweight, domain-specific language (DSL) designed for **real-time automotive control systems**. It enables developers to write programs that interact with vehicle sensors, actuators, and control units in a deterministic and efficient manner. The language emphasizes **type safety**, **control logic**, and **simplicity**, ensuring reliable operation in embedded automotive environments.
+AutoLang is a small language for describing how a car should react to its sensors. A program is checked for mistakes and wrong types, and can then be run step by step on a computer. It is a learning project and is not meant for a real vehicle.
 
 ---
 
@@ -36,7 +36,7 @@ A program in AutoLang is composed of the following token types:
 3. **Identifiers**
    User-defined names for variables or control blocks.
 
-   * Must start with a letter (A–Z or a–z)
+   * Must start with a letter (A–Z or a–z) or an underscore
    * Can contain letters, digits, and underscores (`_`)
    * Examples: `speed`, `engine_temp`, `controlLoop1`
 4. **Literals**
@@ -48,7 +48,7 @@ A program in AutoLang is composed of the following token types:
 
    * **Arithmetic:** `+`, `-`
    * **Comparison:** `>`, `==`
-   * **Assignment:** `=`
+   * There is no `=` operator. Values are assigned with the `set` keyword.
 6. **Delimiters and Punctuation**
 
    * Semicolon (`;`) terminates statements
@@ -123,20 +123,20 @@ Expressions can include:
 * Literals
 * Identifiers
 * Arithmetic operators (`+`, `-`)
-* Comparison operators (`>`, `==`)
+* Brackets, to group a calculation
 
 **Examples:**
 
 ```autolang
 speed + 10.0
-rpm > 1000
+(rpm + 200) - 50
 ```
 
 ---
 
 #### **2.5 Conditional Statements**
 
-`if` is used for conditional control flow. The condition must be a **boolean expression**.
+`if` is used for conditional control flow. A condition compares two expressions with `>` or `==`. A `bool` on its own is not a condition, so write `alert == true`.
 
 **Syntax:**
 
@@ -156,16 +156,14 @@ if (speed > 100.0) {
 
 ---
 
-### **3. Semantics**
+### **3. Rules**
 
-* **Type Checking:**
-  AutoLang enforces strict typing; arithmetic operations must involve compatible numeric types.
-
-* **Real-Time Execution:**
-  Control blocks (`control`) are designed to map to periodic or event-driven automotive control routines.
-
-* **Determinism:**
-  No dynamic memory allocation, recursion, or undefined behavior is allowed.
+* **Types:** `+`, `-` and `>` need numbers. An `int` can be stored in a `float`, but not the other way round. `==` compares two numbers or two bools.
+* **Names:** Every control block has its own variables. A name can be declared once in a block, also inside an `if`.
+* **Values:** A variable has no value until it is set or given a starting value. Reading it before that stops the program with a message.
+* **Limits:** An `int` that grows beyond 2147483647 stops the program. A `float` keeps about 7 digits.
+* **Order:** Control blocks run one after the other, from top to bottom. There are no loops.
+* **Comments:** `#` starts a comment that ends with the line.
 
 ---
 
@@ -193,9 +191,7 @@ control brakeControl {
 | --------------- | ----------------------------------- |
 | **Types**       | `int`, `float`, `bool`              |
 | **Keywords**    | `control`, `set`, `if`              |
-| **Operators**   | `+`, `-`, `>`, `==`, `=`            |
+| **Operators**   | `+`, `-`, `>`, `==`                 |
 | **Delimiters**  | `{`, `}`, `(`, `)`, `;`             |
 | **Identifiers** | User-defined (letters, digits, `_`) |
 | **Literals**    | Integers, floats, booleans          |
-
-

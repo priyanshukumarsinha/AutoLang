@@ -1,8 +1,6 @@
 # AutoLang
 
-A small language for describing how a car should react to its sensors, with a lexer, a parser and a type checker written in C++17. It never controls a real vehicle.
-
-> **Status: in progress.** The build currently stops on a compiler warning in the type checker. The fix is planned next.
+A small language for describing how a car should react to its sensors, written in C++17. It finds mistakes and wrong types in a program, and then runs it step by step to show how every value changes. It never controls a real vehicle.
 
 ## Example
 
@@ -10,17 +8,54 @@ A small language for describing how a car should react to its sensors, with a le
 control brakeControl {
     float speed;
     bool brakePressed;
+    bool warning;
 
-    set speed 90.0;
-    set brakePressed true;
-
+    set warning false;
     if (brakePressed == true) {
-        set speed (speed - 10.0);
+        set speed (speed - 15.5);
+        if (speed > 60) {
+            set warning true;
+        }
     }
 }
 ```
 
+Run it with a speed of 80 and the brake pressed:
+
+```
+control brakeControl
+   4  float speed;                        speed: 80
+   5  bool brakePressed;                  brakePressed: true
+   6  bool warning;                       warning: no value
+   8  set warning false;                  warning: no value -> false
+   9  if (brakePressed == true) {         true == true is true
+  10    set speed (speed - 15.5);         speed: 80 -> 64.5
+  11    if (speed > 60) {                 64.5 > 60 is true
+  12      set warning true;               warning: false -> true
+  At the end: speed = 64.5, brakePressed = true, warning = true
+```
+
 The full language is described in [docs/LANGUAGE.md](docs/LANGUAGE.md).
+
+## Run it
+
+You need `make` and a C++17 compiler. The tests also need Python 3.
+
+```bash
+make
+./build/autolang examples/brake.alang -r speed=80 brakePressed=true   # run it step by step
+./build/autolang examples/brake.alang -t                              # check the types
+./build/autolang examples/brake.alang -p                              # syntax tree
+./build/autolang examples/brake.alang -s                              # tokens
+make test
+```
+
+With Docker:
+
+```bash
+docker build -t autolang .
+docker run autolang
+```
 
 ## Stages
 
@@ -29,22 +64,11 @@ The full language is described in [docs/LANGUAGE.md](docs/LANGUAGE.md).
 | Lexer | `lexer/` | Splits the text into tokens |
 | Parser | `parser/` | Checks the grammar and builds a syntax tree |
 | Type checker | `typeChecker/` | Finds undeclared names and mixed types |
+| Runner | `runner/` | Runs the program and shows every step |
 
-## Run it
+## Tests
 
-You need `make` and a C++17 compiler.
-
-```bash
-make
-./build/autolangparser examples/example.alang -s   # tokens
-./build/autolangparser examples/example.alang -p   # syntax tree
-./build/autolangparser examples/example.alang -t   # type check
-```
-
-## Next
-
-- Fix the build and add tests
-- Run a program step by step and show how the values change
+Python works out 400 random programs as an independent judge, and every change of a value must match. Other tests cover each kind of mistake and the problems that only show while a program runs. The build and tests also run on Linux, macOS and Windows after every push.
 
 ## Contributors
 

@@ -48,7 +48,7 @@ void Lexer::skipWhiteSpaceorComments(){
     while(pos<input.size()){
         char c=peek(0);
 
-        if(isspace(c)){
+        if(isspace((unsigned char)c)){
             // ' ','\n','\t', etc ...
             advance();
             continue;
@@ -68,11 +68,11 @@ void Lexer::skipWhiteSpaceorComments(){
 }
 
 bool Lexer::isAlpha(char c){
-    return std::isalpha(c) || c=='_';
+    return std::isalpha((unsigned char)c) || c=='_';
 }
 
 bool Lexer::isAlnum(char c){
-    return std::isalnum(c) || c=='_';
+    return std::isalnum((unsigned char)c) || c=='_';
 }
 
 Token Lexer::lexIdentifier(){
@@ -97,7 +97,7 @@ Token Lexer::lexIdentifier(){
 }
 
 bool Lexer::isDigit(char ch){
-    return std::isdigit(ch);
+    return std::isdigit((unsigned char)ch);
 }
 
 Token Lexer::lexNumber(){
@@ -111,18 +111,23 @@ Token Lexer::lexNumber(){
     }
 
     // what if someone give malformed number like 123.12.123;
+    // stof() reads 123.12 and leaves the rest, so check that everything was read
     try{
+        size_t used = 0;
         if(isFloat){
-            return Token(TokenType::FLOAT_LITERAL, value, line, startCol, stof(value));
+            float number = stof(value, &used);
+            if(used == value.size()) return Token(TokenType::FLOAT_LITERAL, value, line, startCol, number);
         }
         else{
-            return Token(TokenType::INT_LITERAL, value, line, startCol, stoi(value));
+            int number = stoi(value, &used);
+            if(used == value.size()) return Token(TokenType::INT_LITERAL, value, line, startCol, number);
         }
     }
-    catch (...){
-        reportError("Invalid numeric literal " + value);
-        return Token(TokenType::TOKEN_UNKNOWN, "", line, startCol);
+    catch (const std::exception&){
+        // too large to store
     }
+    reportError("Invalid numeric literal " + value);
+    return Token(TokenType::TOKEN_UNKNOWN, value, line, startCol);
 }
 
 // getNextToken api

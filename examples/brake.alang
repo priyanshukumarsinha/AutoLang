@@ -1,0 +1,15 @@
+# A car slows down when the brake is pressed.
+# Try: ./build/autolang examples/brake.alang -r speed=80 brakePressed=true
+control brakeControl {
+    float speed;
+    bool brakePressed;
+    bool warning;
+
+    set warning false;
+    if (brakePressed == true) {
+        set speed (speed - 15.5);
+        if (speed > 60) {
+            set warning true;
+        }
+    }
+}

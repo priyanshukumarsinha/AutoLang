@@ -2,6 +2,7 @@
 #include <sstream>
 #include "../lexer/lexer.h"
 #include <unordered_set>
+#include <stdexcept>
 #include <iostream>
 
 Parser::Parser(Lexer &lexer) : lexer(lexer) {
@@ -94,7 +95,9 @@ std::unique_ptr<FactorNode> Parser::parseFactor(){
     }
     else if(currentToken.type == TokenType::LPARABRACE){
         advance(); // consume "("
+        if(++depth > MAX_DEPTH) throw std::runtime_error("Brackets are nested too deeply");
         auto expr = parseExpression();
+        depth--;
         expect(TokenType::RPARABRACE);
 
         auto node = std::make_unique<ParenExpressionNode> ();
@@ -237,15 +240,19 @@ std::unique_ptr<ConditionNode> Parser::parseCondition(){
 
 std::unique_ptr<IfNode> Parser::parseIfStatement(){
     // this means currentToken = IF
+    int ifLine = currentToken.line, ifCol = currentToken.col;
     advance();
     expect(TokenType::LPARABRACE);
 
     auto condition = parseCondition();
     expect(TokenType::RPARABRACE);
     expect(TokenType::LCURLYBRACE);
+    if(++depth > MAX_DEPTH) throw std::runtime_error("Too many ifs inside each other");
 
     auto ifnode = std::make_unique<IfNode>();
     ifnode->condition = std::move(condition);
+    ifnode->line = ifLine;
+    ifnode->col = ifCol;
 
     while(currentToken.type != TokenType::RCURLYBRACE && currentToken.type != TokenType::EOF_TOKEN){
 
@@ -253,6 +260,7 @@ std::unique_ptr<IfNode> Parser::parseIfStatement(){
         ifnode->statements.push_back(std::move(stmt));
     }
 
+    depth--;
 
     expect(TokenType::RCURLYBRACE);
 
@@ -345,5 +353,3 @@ std::unique_ptr<ProgramNode> Parser::parseProgram(){
     return program;
 
 }
-
-
