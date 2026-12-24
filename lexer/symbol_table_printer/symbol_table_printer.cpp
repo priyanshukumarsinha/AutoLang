@@ -1,4 +1,6 @@
-#include <bits/stdc++.h>
+#include <iostream>
+#include <string>
+#include <variant>
 #include "../lexer.h"
 #include "../../parser/parser.h"
 #include "../../parser/ast.h"
