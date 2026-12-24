@@ -25,6 +25,7 @@ class Runner{
     std::map<std::string, std::string> startValues; // given by the person, name to text
     std::map<std::string, bool> isStartValueUsed;
     std::map<std::string, Variable> variables; // of the current control block
+    size_t effectColumn = 0; // where the second column starts, so that it fits the program
     int depth = 0; // how many ifs we are inside, to indent the steps
 
     void printStep(int line, const std::string& effect);

@@ -24,14 +24,14 @@ Run it with a speed of 80 and the brake pressed:
 
 ```
 control brakeControl
-   4  float speed;                        speed: 80
-   5  bool brakePressed;                  brakePressed: true
-   6  bool warning;                       warning: no value
-   8  set warning false;                  warning: no value -> false
-   9  if (brakePressed == true) {         true == true is true
-  10    set speed (speed - 15.5);         speed: 80 -> 64.5
-  11    if (speed > 60) {                 64.5 > 60 is true
-  12      set warning true;               warning: false -> true
+   4  float speed;                   speed: 80
+   5  bool brakePressed;             brakePressed: true
+   6  bool warning;                  warning: no value
+   8  set warning false;             warning: no value -> false
+   9  if (brakePressed == true) {    true == true is true
+  10    set speed (speed - 15.5);    speed: 80 -> 64.5
+  11    if (speed > 60) {            64.5 > 60 is true
+  12      set warning true;          warning: false -> true
   At the end: speed = 64.5, brakePressed = true, warning = true
 ```
 

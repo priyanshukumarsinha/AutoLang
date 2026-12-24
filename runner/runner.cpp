@@ -1,4 +1,5 @@
 #include "runner.h"
+#include <algorithm>
 #include <cfloat>
 #include <climits>
 #include <cmath>
@@ -7,10 +8,23 @@
 #include <sstream>
 #include <stdexcept>
 
+// the text of a line, without the spaces around it and without a comment
+static std::string clean(std::string text){
+    text = text.substr(0, text.find('#'));
+    size_t first = text.find_first_not_of(" \t\r");
+    if(first == std::string::npos) return "";
+    return text.substr(first, text.find_last_not_of(" \t\r") - first + 1);
+}
+
 Runner::Runner(const std::string& source, const std::map<std::string, std::string>& startValues){
     std::stringstream text(source);
     std::string line;
-    while(std::getline(text, line)) lines.push_back(line);
+    while(std::getline(text, line)){
+        lines.push_back(line);
+        size_t indent = line.find_first_not_of(" \t");
+        if(indent != std::string::npos) effectColumn = std::max(effectColumn, 6 + indent / 2 + clean(line).size());
+    }
+    effectColumn = std::min<size_t>(effectColumn, 40);
     this->startValues = startValues;
 }
 
@@ -34,19 +48,11 @@ static std::string show(const Value& value){
     return "no value";
 }
 
-// the text of a line, without the spaces around it and without a comment
-static std::string clean(std::string text){
-    text = text.substr(0, text.find('#'));
-    size_t first = text.find_first_not_of(" \t\r");
-    if(first == std::string::npos) return "";
-    return text.substr(first, text.find_last_not_of(" \t\r") - first + 1);
-}
-
 void Runner::printStep(int line, const std::string& effect){
     std::string text = line >= 1 && line <= (int)lines.size() ? clean(lines[line-1]) : "";
     std::string number = std::to_string(line);
     std::string row = std::string(number.size() < 4 ? 4 - number.size() : 0, ' ') + number + "  " + std::string(2 * depth, ' ') + text;
-    if(row.size() < 40) row += std::string(40 - row.size(), ' ');
+    if(row.size() < effectColumn) row += std::string(effectColumn - row.size(), ' ');
     std::cout << row << "  " << effect << "\n";
 }
 
