@@ -1,0 +1,4 @@
+control a {
+    int rpm;
+    set rpm true;
+}

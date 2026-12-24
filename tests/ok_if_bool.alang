@@ -1,0 +1,7 @@
+control a {
+    bool on;
+    set on true;
+    if (on == true) {
+        set on false;
+    }
+}

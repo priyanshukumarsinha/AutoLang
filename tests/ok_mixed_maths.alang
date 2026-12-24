@@ -1,0 +1,6 @@
+control a {
+    float speed;
+    int gear;
+    set gear 2;
+    set speed (gear + 1.5);
+}

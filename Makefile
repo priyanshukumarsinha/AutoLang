@@ -36,3 +36,9 @@ $(BUILD_DIR)/%.o: %.cpp
 
 clean:
 	rm -rf $(BUILD_DIR)
+
+# Build, then check the sample programs in tests/
+test: $(TARGET)
+	@bash tests/run.sh
+
+.PHONY: all clean test

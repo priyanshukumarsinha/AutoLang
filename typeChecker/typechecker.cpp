@@ -40,7 +40,11 @@ TypeTag TypeChecker::numericWiden(TypeTag leftT, TypeTag rightT){
         return TypeTag::TYPE_INT;
     }
 
-    // else return float always
+    // one int and one float => float
+    if(isNumeric(leftT) && isNumeric(rightT)){
+        return TypeTag::TYPE_FLOAT;
+    }
+
     return TypeTag::TYPE_ERROR;
 }
 
@@ -51,7 +55,7 @@ bool TypeChecker::isNumeric(TypeTag t){
     return false;
 }
 
-void TypeChecker::inferTerm(const TermNode* term){
+TypeTag TypeChecker::inferTerm(const TermNode* term){
     if(!term || !term->factor) return TypeTag::TYPE_ERROR;
     return inferFactor(term->factor.get());
 }
@@ -86,7 +90,7 @@ TypeTag TypeChecker::inferFactor(const FactorNode* factor){
     }
 
     // lastly ParenExpression
-    else if(auto paren = dynamic_cast<const ParenLiteral *>(factor)){
+    else if(auto paren = dynamic_cast<const ParenExpressionNode *>(factor)){
         if(!paren->expression){
             reportError(0,0,"Empty parentheses expression");
             return TypeTag::TYPE_ERROR;
@@ -99,6 +103,7 @@ TypeTag TypeChecker::inferFactor(const FactorNode* factor){
         reportError(0,0,"Unknown factor node");
         return TypeTag::TYPE_ERROR;
     }
+    return TypeTag::TYPE_ERROR;
 }
 
 // Now its time to implement the inferExpression part
@@ -211,7 +216,7 @@ void TypeChecker::checkAssignment(const AssignmentNode* assign){
     }
 
     // widening
-    else if(varType == TypeTag::TYPE_FLOAT && exprType == TypeTag::TYPE_FLOAT){
+    else if(varType == TypeTag::TYPE_FLOAT && exprType == TypeTag::TYPE_INT){
         // then also good
         return;
     }
@@ -225,7 +230,33 @@ void TypeChecker::checkAssignment(const AssignmentNode* assign){
 }
 
 void TypeChecker::checkIf(const IfNode* ifnode){
-    std::cout << "Its ifNode \n";
+    // IfNode := "if" ConditionNode "{" { statement } "}"
+    if(!ifnode) return;
+
+    if(!ifnode->condition){
+        reportError(ifnode->line, ifnode->col, "Missing condition in 'if'");
+    }
+    else{
+        TypeTag leftT = inferExpression(ifnode->condition->left.get());
+        TypeTag rightT = inferExpression(ifnode->condition->right.get());
+
+        // if a side is already an error, it has been reported where it was found
+        if(leftT != TypeTag::TYPE_ERROR && rightT != TypeTag::TYPE_ERROR){
+            bool bothNumeric = isNumeric(leftT) && isNumeric(rightT);
+            // '>' needs numbers, '==' also works on two bools
+            if(ifnode->condition->comparisonOp == TokenType::SYM_GREATER && !bothNumeric){
+                reportError(ifnode->line, ifnode->col, "Operator '>' requires numeric operands");
+            }
+            else if(!bothNumeric && leftT != rightT){
+                reportError(ifnode->line, ifnode->col, std::string("Cannot compare ") + typeTagToString(leftT) + " with " + typeTagToString(rightT));
+            }
+        }
+    }
+
+    // the statements inside follow the same rules
+    for(const auto& statement: ifnode->statements){
+        checkStatement(statement.get());
+    }
 }
 
 void TypeChecker::checkVarDecl(const VarDeclNode* decl){
