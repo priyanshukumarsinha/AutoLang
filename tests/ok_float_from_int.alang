@@ -1,0 +1,4 @@
+control a {
+    float speed;
+    set speed 5;
+}

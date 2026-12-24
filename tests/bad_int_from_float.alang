@@ -1,0 +1,4 @@
+control a {
+    int gear;
+    set gear 1.5;
+}

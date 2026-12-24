@@ -1,0 +1,6 @@
+control a {
+    int gear;
+    if (gear > 1) {
+        set speed 1;
+    }
+}
